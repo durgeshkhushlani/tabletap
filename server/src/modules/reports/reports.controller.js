@@ -17,7 +17,7 @@ exports.summary = asyncHandler(async (req, res) => {
     }
   }
 
-  const [totals, topItems, daily] = await Promise.all([
+  const [totals, topItems, daily, orderList] = await Promise.all([
     Order.aggregate([{ $match: match }, { $group: { _id: null, revenue: { $sum: '$total' }, orders: { $sum: 1 } } }]),
     Order.aggregate([
       { $match: match },
@@ -33,6 +33,7 @@ exports.summary = asyncHandler(async (req, res) => {
       { $sort: { _id: 1 } },
       { $project: { _id: 0, date: '$_id', revenue: 1, orders: 1 } },
     ]),
+    Order.find(match).sort('-createdAt').limit(100).select('orderNumber guestName tableNumber items total status createdAt'),
   ]);
 
   const { revenue = 0, orders = 0 } = totals[0] || {};
@@ -42,5 +43,6 @@ exports.summary = asyncHandler(async (req, res) => {
     averageOrderValue: orders ? Math.round((revenue / orders) * 100) / 100 : 0,
     topItems,
     daily,
+    orderList,
   });
 });

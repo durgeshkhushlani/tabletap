@@ -14,7 +14,7 @@ const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.ro
 
 // POST /api/auth/register: creates a restaurant and its owner account.
 exports.register = asyncHandler(async (req, res) => {
-  const { restaurantName, name, email, password } = req.body;
+  const { restaurantName, name, email, password, servesNonVeg } = req.body;
   if (!restaurantName || !name || !email || !password) {
     res.status(400);
     throw new Error('restaurantName, name, email and password are required');
@@ -25,13 +25,23 @@ exports.register = asyncHandler(async (req, res) => {
   }
 
   const slug = slugify(restaurantName);
-  if (await Restaurant.findOne({ slug })) {
+  let restaurant = await Restaurant.findOne({ slug });
+  // A restaurant with no users is left over from an interrupted registration, so it can be reused.
+  if (restaurant && (await User.exists({ restaurant: restaurant._id }))) {
     res.status(409);
     throw new Error('A restaurant with this name already exists');
   }
 
-  const restaurant = await Restaurant.create({ name: restaurantName, slug });
-  const user = await User.create({ restaurant: restaurant._id, name, email, password, role: 'owner' });
+  if (!restaurant) restaurant = new Restaurant({ name: restaurantName, slug });
+  restaurant.servesNonVeg = servesNonVeg !== false;
+  await restaurant.save();
+  let user;
+  try {
+    user = await User.create({ restaurant: restaurant._id, name, email, password, role: 'owner' });
+  } catch (err) {
+    await Restaurant.deleteOne({ _id: restaurant._id });
+    throw err;
+  }
 
   res.status(201).json({ token: generateToken(user._id), user: publicUser(user), restaurant });
 });

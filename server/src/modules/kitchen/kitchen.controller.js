@@ -30,6 +30,7 @@ exports.updateStatus = asyncHandler(async (req, res) => {
     throw new Error(`Cannot move order from ${order.status} to ${status}`);
   }
   order.status = status;
+  order.updateRequestedAt = undefined; // a status change answers the guest's request
   await order.save();
   res.json(order);
 });

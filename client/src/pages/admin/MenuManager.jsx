@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/client.js';
+import { CATEGORIES } from '../../categories.js';
 
 const EMPTY = { name: '', category: '', price: '', description: '', isVeg: true, isAvailable: true };
 
-export default function MenuManager({ isOwner, currency }) {
+export default function MenuManager({ isOwner, currency, servesNonVeg }) {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
@@ -31,7 +32,7 @@ export default function MenuManager({ isOwner, currency }) {
 
   const edit = (item) => {
     setEditingId(item._id);
-    setForm({ name: item.name, category: item.category, price: item.price, description: item.description, isVeg: item.isVeg, isAvailable: item.isAvailable });
+    setForm({ name: item.name, category: CATEGORIES.includes(item.category) ? item.category : '', price: item.price, description: item.description, isVeg: item.isVeg, isAvailable: item.isAvailable });
   };
 
   const toggle = async (item) => {
@@ -53,13 +54,16 @@ export default function MenuManager({ isOwner, currency }) {
           <h3>{editingId ? 'Edit item' : 'Add item'}</h3>
           <div className="grid">
             <div><label>Name</label><input value={form.name} onChange={set('name')} required /></div>
-            <div><label>Category</label><input value={form.category} onChange={set('category')} required /></div>
+            <div><label>Category</label><select value={form.category} onChange={set('category')} required>
+                <option value="" disabled>Choose a category</option>
+                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              </select></div>
             <div><label>Price ({currency})</label><input type="number" min="0" value={form.price} onChange={set('price')} required /></div>
           </div>
           <label>Description</label>
           <input value={form.description} onChange={set('description')} />
           <div className="row">
-            <label className="inline-check"><input type="checkbox" checked={form.isVeg} onChange={set('isVeg')} /> Vegetarian</label>
+            {servesNonVeg && <label className="inline-check"><input type="checkbox" checked={form.isVeg} onChange={set('isVeg')} /> Vegetarian</label>}
             <label className="inline-check"><input type="checkbox" checked={form.isAvailable} onChange={set('isAvailable')} /> Available</label>
           </div>
           {error && <div className="error">{error}</div>}
@@ -82,7 +86,7 @@ export default function MenuManager({ isOwner, currency }) {
             <div className="muted">{i.category} · {i.isVeg ? 'Veg' : 'Non-veg'}{!i.isAvailable && ' · Unavailable'}</div>
             {i.description && <p className="muted">{i.description}</p>}
             {isOwner && (
-              <div className="row">
+              <div className="actions">
                 <button onClick={() => edit(i)}>Edit</button>
                 <button onClick={() => toggle(i)}>{i.isAvailable ? 'Hide' : 'Show'}</button>
                 <button className="danger" onClick={() => remove(i)}>Delete</button>

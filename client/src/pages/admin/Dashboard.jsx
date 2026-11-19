@@ -6,6 +6,9 @@ import Kitchen from './Kitchen.jsx';
 import MenuManager from './MenuManager.jsx';
 import Tables from './Tables.jsx';
 import Reports from './Reports.jsx';
+import foodBg from '../../assets/food-bg.svg';
+import foodBgWarm from '../../assets/food-bg-warm.svg';
+import './Admin.css';
 
 export default function Dashboard() {
   const { logout } = useAuth();
@@ -19,7 +22,7 @@ export default function Dashboard() {
   const isOwner = me.user.role === 'owner';
 
   return (
-    <>
+    <div className="admin" style={{ '--food-bg': `url("${foodBg}")`, '--food-bg-warm': `url("${foodBgWarm}")` }}>
       <nav className="nav">
         <div className="container">
           <span className="brand">{me.restaurant.name}</span>
@@ -35,12 +38,12 @@ export default function Dashboard() {
       <div className="container">
         <Routes>
           <Route index element={<Kitchen />} />
-          <Route path="menu" element={<MenuManager isOwner={isOwner} currency={me.restaurant.currency} />} />
+          <Route path="menu" element={<MenuManager isOwner={isOwner} currency={me.restaurant.currency} servesNonVeg={me.restaurant.servesNonVeg !== false} />} />
           <Route path="tables" element={<Tables isOwner={isOwner} />} />
           {isOwner && <Route path="reports" element={<Reports currency={me.restaurant.currency} />} />}
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </div>
-    </>
+    </div>
   );
 }

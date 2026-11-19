@@ -6,5 +6,6 @@ const orderLimiter = rateLimit({ windowMs: 60 * 1000, max: 20, standardHeaders: 
 
 router.post('/', orderLimiter, ctrl.create);
 router.get('/:id', ctrl.status);
+router.post('/:id/ask', orderLimiter, ctrl.askUpdate);
 
 module.exports = router;

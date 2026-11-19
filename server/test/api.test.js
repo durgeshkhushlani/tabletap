@@ -83,6 +83,8 @@ test('menu CRUD and public menu hides unavailable items', async () => {
   const hidden = (await request(app).post('/api/menu').set(auth()).send({ name: 'Secret', category: 'Mains', price: 10, isAvailable: false })).body;
   assert.equal((await request(app).post('/api/menu').set(auth()).send({ name: 'NoPrice', category: 'Mains' })).status, 400);
 
+  assert.equal((await request(app).post('/api/menu').set(auth()).send({ name: 'Odd', category: 'Random', price: 1 })).status, 400);
+
   const upd = await request(app).put(`/api/menu/${fries._id}`).set(auth()).send({ price: 60 });
   assert.equal(upd.body.price, 60);
   fries.price = 60;

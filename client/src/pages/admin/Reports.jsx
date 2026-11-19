@@ -45,6 +45,29 @@ export default function Reports({ currency }) {
               ))}
             </div>
           </div>
+          <div className="card table-wrap">
+            <h3>Orders</h3>
+            {data.orderList.length === 0 ? <p className="muted">No orders yet.</p> : (
+              <table>
+                <thead>
+                  <tr><th>Order</th><th>Customer</th><th>Table</th><th>Items</th><th>Total</th><th>Status</th><th>Time</th></tr>
+                </thead>
+                <tbody>
+                  {data.orderList.map((o) => (
+                    <tr key={o._id}>
+                      <td>#{o.orderNumber ?? o._id.slice(-4)}</td>
+                      <td>{o.guestName}</td>
+                      <td>{o.tableNumber}</td>
+                      <td>{o.items.map((i) => `${i.quantity} × ${i.name}`).join(', ')}</td>
+                      <td>{currency} {o.total}</td>
+                      <td><span className={`badge ${o.status}`}>{o.status}</span></td>
+                      <td>{new Date(o.createdAt).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </>
       )}
     </>

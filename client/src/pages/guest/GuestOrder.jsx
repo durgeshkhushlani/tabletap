@@ -15,6 +15,7 @@ export default function GuestOrder() {
   const { slug, id } = useParams();
   const [order, setOrder] = useState(null);
   const [error, setError] = useState('');
+  const [askMessage, setAskMessage] = useState('');
 
   // Poll until the order reaches a final state.
   useEffect(() => {
@@ -30,11 +31,21 @@ export default function GuestOrder() {
     return () => clearTimeout(timer);
   }, [id]);
 
+  const ask = async () => {
+    try {
+      await api.post(`/orders/${id}/ask`);
+      setAskMessage('Sent. The kitchen can see your request.');
+    } catch (err) {
+      setAskMessage(err.response?.data?.message || 'Could not send. Please ask a staff member.');
+    }
+  };
+
   if (error) return <div className="narrow card error">{error}</div>;
   if (!order) return <div className="narrow muted">Loading…</div>;
 
   return (
     <div className="narrow card">
+      <div className="muted">Order #{order.orderNumber ?? id.slice(-4)}</div>
       <h1>{LABEL[order.status]}</h1>
       <span className={`badge ${order.status}`}>{order.status}</span>
       <p className="muted">Table {order.tableNumber} · {order.guestName}</p>
@@ -47,6 +58,10 @@ export default function GuestOrder() {
         ))}
       </ul>
       <strong>Total (incl. tax): {order.total}</strong>
+      {!['served', 'cancelled'].includes(order.status) && (
+        <p><button onClick={ask}>Ask for update</button></p>
+      )}
+      {askMessage && <p className="muted" role="status">{askMessage}</p>}
       <p><Link to={`/r/${slug}/menu`}>Order more</Link></p>
     </div>
   );
