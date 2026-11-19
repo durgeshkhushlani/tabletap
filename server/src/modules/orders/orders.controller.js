@@ -35,7 +35,9 @@ exports.create = asyncHandler(async (req, res) => {
   });
 
   const total = Math.round(subtotal * (1 + restaurant.taxPercent / 100) * 100) / 100;
+  const { orderSeq } = await Restaurant.findByIdAndUpdate(restaurant._id, { $inc: { orderSeq: 1 } }, { new: true });
   const order = await Order.create({
+    orderNumber: orderSeq,
     restaurant: restaurant._id,
     guestName: String(guestName).trim(),
     tableNumber: table.number,
@@ -47,7 +49,21 @@ exports.create = asyncHandler(async (req, res) => {
 
 // GET /api/orders/:id (guests): poll order status using the id returned at checkout.
 exports.status = asyncHandler(async (req, res) => {
-  const order = await Order.findById(req.params.id).select('guestName tableNumber items total status createdAt updatedAt');
+  const order = await Order.findById(req.params.id).select('orderNumber updateRequestedAt guestName tableNumber items total status createdAt updatedAt');
   if (!order) fail(res, 404, 'Order not found');
   res.json(order);
+});
+
+// POST /api/orders/:id/ask (guests): flags an active order on the kitchen board, at most once per cooldown.
+const COOLDOWN_MS = 3 * 60 * 1000;
+exports.askUpdate = asyncHandler(async (req, res) => {
+  const order = await Order.findById(req.params.id);
+  if (!order) fail(res, 404, 'Order not found');
+  if (['served', 'cancelled'].includes(order.status)) fail(res, 400, 'This order is already closed');
+  if (order.updateRequestedAt && Date.now() - order.updateRequestedAt < COOLDOWN_MS) {
+    fail(res, 429, 'The kitchen already has your request. Please wait a few minutes.');
+  }
+  order.updateRequestedAt = new Date();
+  await order.save();
+  res.json({ updateRequestedAt: order.updateRequestedAt });
 });

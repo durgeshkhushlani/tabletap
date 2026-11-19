@@ -6,6 +6,8 @@ const restaurantSchema = new mongoose.Schema(
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     currency: { type: String, default: 'INR' },
     taxPercent: { type: Number, default: 0 },
+    servesNonVeg: { type: Boolean, default: true },
+    orderSeq: { type: Number, default: 0 }, // last order number handed out
   },
   { timestamps: true }
 );

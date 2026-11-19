@@ -14,6 +14,8 @@ const orderItemSchema = new mongoose.Schema(
 const orderSchema = new mongoose.Schema(
   {
     restaurant: { type: mongoose.Schema.Types.ObjectId, ref: 'Restaurant', required: true, index: true },
+    orderNumber: { type: Number }, // short per-restaurant number shown to guest and kitchen
+    updateRequestedAt: { type: Date }, // set when the guest asks for an update
     guestName: { type: String, required: true, trim: true },
     tableNumber: { type: Number, required: true },
     items: { type: [orderItemSchema], validate: (v) => v.length > 0 },

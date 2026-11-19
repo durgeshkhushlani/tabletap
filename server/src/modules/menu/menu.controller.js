@@ -1,9 +1,22 @@
 const asyncHandler = require('../../middleware/asyncHandler');
 const MenuItem = require('../../models/MenuItem');
 const Restaurant = require('../../models/Restaurant');
+const CATEGORIES = require('../../config/categories');
 
 const FIELDS = ['name', 'description', 'category', 'price', 'imageUrl', 'isVeg', 'isAvailable'];
 const pick = (body) => Object.fromEntries(FIELDS.filter((f) => body[f] !== undefined).map((f) => [f, body[f]]));
+
+// Validates the category and keeps a pure-veg restaurant's items vegetarian.
+const prepare = async (req, res) => {
+  const data = pick(req.body);
+  if (data.category !== undefined && !CATEGORIES.includes(data.category)) {
+    res.status(400);
+    throw new Error(`category must be one of: ${CATEGORIES.join(', ')}`);
+  }
+  const restaurant = await Restaurant.findById(req.user.restaurant);
+  if (!restaurant.servesNonVeg) data.isVeg = true;
+  return data;
+};
 
 // GET /api/menu/public/:slug (guests): available items only, grouped by category.
 exports.publicMenu = asyncHandler(async (req, res) => {
@@ -28,7 +41,7 @@ exports.list = asyncHandler(async (req, res) => {
 
 // POST /api/menu
 exports.create = asyncHandler(async (req, res) => {
-  const item = await MenuItem.create({ ...pick(req.body), restaurant: req.user.restaurant });
+  const item = await MenuItem.create({ ...(await prepare(req, res)), restaurant: req.user.restaurant });
   res.status(201).json(item);
 });
 
@@ -36,7 +49,7 @@ exports.create = asyncHandler(async (req, res) => {
 exports.update = asyncHandler(async (req, res) => {
   const item = await MenuItem.findOneAndUpdate(
     { _id: req.params.id, restaurant: req.user.restaurant },
-    pick(req.body),
+    await prepare(req, res),
     { new: true, runValidators: true }
   );
   if (!item) {

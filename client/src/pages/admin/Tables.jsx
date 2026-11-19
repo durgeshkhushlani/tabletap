@@ -52,15 +52,15 @@ export default function Tables({ isOwner }) {
         {tables.map((t) => (
           <div className="card" key={t._id}>
             <strong>Table {t.number}</strong> {t.label && <span className="muted">· {t.label}</span>}
-            <div className="row" style={{ margin: '8px 0' }}>
+            <div className="actions">
               <button onClick={() => showQr(t)}>Show QR</button>
               {isOwner && <button className="danger" onClick={() => remove(t)}>Delete</button>}
             </div>
             {qr[t._id] && (
               <div className="qr">
                 <img src={qr[t._id].qr} alt={`QR for table ${t.number}`} />
-                <div className="muted" style={{ wordBreak: 'break-all' }}>{qr[t._id].url}</div>
-                <a href={qr[t._id].qr} download={`table-${t.number}-qr.png`}>Download PNG</a>
+                <div className="muted url">{qr[t._id].url}</div>
+                <a className="download" href={qr[t._id].qr} download={`table-${t.number}-qr.png`}>Download PNG</a>
               </div>
             )}
           </div>
