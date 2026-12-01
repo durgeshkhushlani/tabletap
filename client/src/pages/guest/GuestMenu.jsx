@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
+import Loader from '../../components/Loader.jsx';
 
 export default function GuestMenu() {
   const { slug } = useParams();
@@ -53,7 +54,7 @@ export default function GuestMenu() {
     }
   };
 
-  if (!menu) return <div className="narrow muted">{error || 'Loading menu…'}</div>;
+  if (!menu) return error ? <div className="narrow card error">{error}</div> : <Loader line="Plating up the menu for you…" />;
   const { currency } = menu.restaurant;
 
   return (

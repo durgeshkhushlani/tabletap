@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
+import Loader from '../../components/Loader.jsx';
 
 // QR target: /r/:slug/t/:table. Guest gives a name; no account needed.
 export default function GuestEntry() {
@@ -24,7 +25,7 @@ export default function GuestEntry() {
   };
 
   if (error) return <div className="narrow card error">{error}</div>;
-  if (!info) return <div className="narrow muted">Loading…</div>;
+  if (!info) return <Loader line="Finding your table…" />;
 
   return (
     <form className="narrow card" onSubmit={start}>

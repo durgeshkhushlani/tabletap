@@ -1,0 +1,23 @@
+.loader {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: var(--food-bg) repeat, linear-gradient(160deg, #fff6ea, #ffe0b8);
+}
+.loader-ring { position: relative; width: 112px; height: 112px; display: grid; place-items: center; font-size: 44px; }
+.loader-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 7px solid #ffd8a8;
+  border-top-color: var(--brand);
+  animation: loader-spin 1s linear infinite;
+}
+.loader p { margin: 22px 0 4px; font-size: 20px; font-weight: 600; color: #7a2e0e; }
+.loader small { font-size: 14px; color: var(--muted); }
+@keyframes loader-spin { to { transform: rotate(360deg); } }

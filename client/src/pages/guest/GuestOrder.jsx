@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
+import Loader from '../../components/Loader.jsx';
 
 const STEPS = ['placed', 'preparing', 'ready', 'served'];
 const LABEL = {
@@ -41,7 +42,7 @@ export default function GuestOrder() {
   };
 
   if (error) return <div className="narrow card error">{error}</div>;
-  if (!order) return <div className="narrow muted">Loading…</div>;
+  if (!order) return <Loader line="Checking on your food…" />;
 
   return (
     <div className="narrow card">
