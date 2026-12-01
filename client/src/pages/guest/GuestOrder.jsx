@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
+import GuestShell from './GuestShell.jsx';
 import Loader from '../../components/Loader.jsx';
 
 const STEPS = ['placed', 'preparing', 'ready', 'served'];
+const ICON = { placed: '🧾', preparing: '👨‍🍳', ready: '🛎️', served: '😋', cancelled: '🙁' };
+const STEP_NAME = { placed: 'Received', preparing: 'Preparing', ready: 'Ready', served: 'Served' };
 const LABEL = {
   placed: 'Order received',
   preparing: 'Being prepared',
@@ -41,29 +44,35 @@ export default function GuestOrder() {
     }
   };
 
-  if (error) return <div className="narrow card error">{error}</div>;
+  if (error) return <GuestShell center><div className="guest-panel error">{error}</div></GuestShell>;
   if (!order) return <Loader line="Checking on your food…" />;
 
   return (
-    <div className="narrow card">
+    <GuestShell center>
+    <div className="guest-panel">
+      <div className="guest-emoji" aria-hidden="true">{ICON[order.status]}</div>
       <div className="muted">Order #{order.orderNumber ?? id.slice(-4)}</div>
       <h1>{LABEL[order.status]}</h1>
-      <span className={`badge ${order.status}`}>{order.status}</span>
       <p className="muted">Table {order.tableNumber} · {order.guestName}</p>
       {order.status !== 'cancelled' && (
-        <p className="muted">Progress: {STEPS.map((s, i) => (i <= STEPS.indexOf(order.status) ? `● ${s}` : `○ ${s}`)).join('  ')}</p>
+        <ol className="steps">
+          {STEPS.map((s, i) => (
+            <li key={s} className={i <= STEPS.indexOf(order.status) ? 'done' : ''}>{STEP_NAME[s]}</li>
+          ))}
+        </ol>
       )}
-      <ul>
+      <ul className="bill">
         {order.items.map((i, idx) => (
           <li key={idx}>{i.quantity} × {i.name} <span className="muted">({i.price} each)</span></li>
         ))}
       </ul>
-      <strong>Total (incl. tax): {order.total}</strong>
+      <strong className="total">Total (incl. tax): {order.total}</strong>
       {!['served', 'cancelled'].includes(order.status) && (
-        <p><button onClick={ask}>Ask for update</button></p>
+        <p><button className="guest-wide" onClick={ask}>Ask for update</button></p>
       )}
       {askMessage && <p className="muted" role="status">{askMessage}</p>}
-      <p><Link to={`/r/${slug}/menu`}>Order more</Link></p>
+      <Link className="guest-more" to={`/r/${slug}/menu`}>Order more</Link>
     </div>
+    </GuestShell>
   );
 }

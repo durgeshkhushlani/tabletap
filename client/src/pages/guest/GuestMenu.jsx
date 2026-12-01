@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
+import GuestShell from './GuestShell.jsx';
 import Loader from '../../components/Loader.jsx';
 
 export default function GuestMenu() {
@@ -23,7 +24,7 @@ export default function GuestMenu() {
   const subtotal = useMemo(() => lines.reduce((s, l) => s + l.item.price * l.quantity, 0), [cart]);
 
   if (!guestName || !tableNumber) {
-    return <div className="narrow card">Please scan the QR code on your table to start ordering.</div>;
+    return <GuestShell center><div className="guest-panel">Please scan the QR code on your table to start ordering.</div></GuestShell>;
   }
 
   const change = (item, delta) => {
@@ -54,26 +55,29 @@ export default function GuestMenu() {
     }
   };
 
-  if (!menu) return error ? <div className="narrow card error">{error}</div> : <Loader line="Plating up the menu for you…" />;
+  if (!menu) return error ? <GuestShell center><div className="guest-panel error">{error}</div></GuestShell> : <Loader line="Plating up the menu for you…" />;
   const { currency } = menu.restaurant;
 
   return (
-    <>
-      <div className="container">
+    <GuestShell>
+      <header className="guest-hero">
         <h1>{menu.restaurant.name}</h1>
-        <p className="muted">Hi {guestName} · Table {tableNumber}</p>
+        <p>Hi {guestName}, what are you craving today?</p>
+        <span className="guest-chip">Table {tableNumber}</span>
+      </header>
+      <div className="container">
 
         {Object.entries(menu.categories).map(([category, items]) => (
           <section key={category}>
             <h2>{category}</h2>
             <div className="grid">
               {items.map((item) => (
-                <div className="card" key={item._id}>
+                <div className={`card dish${cart[item._id] ? ' picked' : ''}`} key={item._id}>
                   <div className="row between">
                     <strong>{item.name}</strong>
                     <span>{currency} {item.price}</span>
                   </div>
-                  <div className="muted">{item.isVeg ? 'Veg' : 'Non-veg'}</div>
+                  <div className={`diet ${item.isVeg ? 'veg' : 'nonveg'}`}>{item.isVeg ? 'Veg' : 'Non-veg'}</div>
                   {item.description && <p className="muted">{item.description}</p>}
                   <div className="qty">
                     <button onClick={() => change(item, -1)} disabled={!cart[item._id]}>−</button>
@@ -100,6 +104,6 @@ export default function GuestMenu() {
           {error && <div className="error">{error}</div>}
         </div>
       )}
-    </>
+    </GuestShell>
   );
 }

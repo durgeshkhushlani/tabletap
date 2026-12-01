@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../../api/client.js';
+import GuestShell from './GuestShell.jsx';
 import Loader from '../../components/Loader.jsx';
 
 // QR target: /r/:slug/t/:table. Guest gives a name; no account needed.
@@ -24,16 +25,21 @@ export default function GuestEntry() {
     navigate(`/r/${slug}/menu`);
   };
 
-  if (error) return <div className="narrow card error">{error}</div>;
+  if (error) return <GuestShell center><div className="guest-panel error">{error}</div></GuestShell>;
   if (!info) return <Loader line="Finding your table…" />;
 
   return (
-    <form className="narrow card" onSubmit={start}>
-      <h1>{info.restaurant.name}</h1>
-      <p className="muted">You're at table {info.table.number}. Tell us your name to start ordering.</p>
-      <label>Your name</label>
-      <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoFocus />
-      <button className="primary" disabled={!name.trim()}>View menu</button>
-    </form>
+    <GuestShell center>
+      <form className="guest-panel" onSubmit={start}>
+        <div className="guest-emoji" aria-hidden="true">🍽️</div>
+        <p className="guest-welcome">Welcome to</p>
+        <h1>{info.restaurant.name}</h1>
+        <span className="guest-chip">Table {info.table.number}</span>
+        <p className="muted">Hungry? Tell us your name and pick something tasty.</p>
+        <label htmlFor="guest-name">Your name</label>
+        <input id="guest-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} required autoFocus />
+        <button className="primary guest-wide" disabled={!name.trim()}>View menu</button>
+      </form>
+    </GuestShell>
   );
 }
