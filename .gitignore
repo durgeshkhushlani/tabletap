@@ -13,3 +13,6 @@ coverage/
 
 # Local-only presentation source files
 ppt-content/
+
+# Local deployment notes
+DEPLOY.md

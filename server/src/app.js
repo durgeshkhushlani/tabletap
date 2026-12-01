@@ -8,6 +8,9 @@ const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
 
+// Hosting platforms put one proxy in front; trust it so rate limits apply per visitor.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(cors({ origin: clientUrl }));
 app.use(express.json({ limit: '100kb' }));
