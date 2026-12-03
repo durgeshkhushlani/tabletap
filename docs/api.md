@@ -6,7 +6,7 @@ Errors are returned as `{ "message": "..." }` with a 4xx/5xx status.
 ## Auth
 | Method | Path | Access | Notes |
 |--------|------|--------|-------|
-| POST | `/auth/register` | public | `{ restaurantName, name, email, password }` creates the restaurant and its owner |
+| POST | `/auth/register` | public | `{ restaurantName, name, email, password, servesNonVeg? }` creates the restaurant and its owner |
 | POST | `/auth/login` | public | `{ email, password }` returns `{ token, user }` |
 | GET | `/auth/me` | staff/owner | current user and restaurant |
 | POST | `/auth/staff` | owner | `{ name, email, password }` adds a staff account |
@@ -21,6 +21,8 @@ Register and login are rate-limited (50 requests / 15 min).
 | POST | `/menu` | owner | `{ name, category, price, description?, imageUrl?, isVeg?, isAvailable? }` |
 | PUT | `/menu/:id` | owner | partial update |
 | DELETE | `/menu/:id` | owner | |
+
+`category` must be one of: Starters, Mains, Breads, Rice, Snacks, Sides, Drinks, Desserts. For a pure-veg restaurant `isVeg` is always `true`.
 
 ## Tables
 | Method | Path | Access | Notes |
@@ -37,6 +39,7 @@ Register and login are rate-limited (50 requests / 15 min).
 |--------|------|--------|-------|
 | POST | `/orders` | public | `{ slug, guestName, tableNumber, items: [{ menuItem, quantity, note? }] }` |
 | GET | `/orders/:id` | public | poll status with the id returned at checkout |
+| POST | `/orders/:id/ask` | public | ask the kitchen for an update; 429 if repeated within 3 minutes, 400 once served or cancelled |
 
 Prices are always read from the database; the client cannot set them. `total` includes the restaurant's `taxPercent`.
 Order creation is rate-limited (20 requests / minute per IP).
@@ -52,4 +55,4 @@ Allowed transitions: `placed -> preparing -> ready -> served`; `placed` and `pre
 ## Reports
 | Method | Path | Access | Notes |
 |--------|------|--------|-------|
-| GET | `/reports/summary?from=&to=` | owner | `{ revenue, orders, averageOrderValue, topItems, daily }`; cancelled orders excluded |
+| GET | `/reports/summary?from=&to=` | owner | `{ revenue, orders, averageOrderValue, topItems, daily, orderList }`; cancelled orders excluded |

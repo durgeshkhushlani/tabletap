@@ -23,6 +23,6 @@ auth, menu, tables, orders, kitchen, reports.
 
 ## Manual smoke test
 1. `npm run seed` in `server/`, then start the server and the client.
-2. Open `http://localhost:5173/r/demo-diner/t/1`, enter a name, add items and place an order.
-3. Log in at `/admin/login` as `owner@demo.com` / `demo1234` and move the order across the kitchen board.
+2. Open `http://localhost:5173/r/spice-garden/t/1`, enter a name, add items and place an order.
+3. Log in at `/admin/login` as `owner@spicegarden.com` / `demo1234` and move the order across the kitchen board.
 4. Check the Reports tab.

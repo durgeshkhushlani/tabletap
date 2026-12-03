@@ -4,6 +4,8 @@
 
 IT645 MERN course project. Team: Durgesh, Moksh.
 
+**Live:** https://tabletap-sage.vercel.app
+
 ---
 
 ## Features
@@ -12,14 +14,15 @@ IT645 MERN course project. Team: Durgesh, Moksh.
 - Scan a table QR code, which opens `/r/<restaurant>/t/<table>`; the table is verified, then the guest enters a name.
 - Browse the menu by category, with veg / non-veg tags and special-request notes per item.
 - Cart and one-tap checkout. Prices are calculated on the server (including tax), so they can't be tampered with.
-- Live order tracking: received, preparing, ready, served.
+- A short order number and live tracking: received, preparing, ready, served.
+- "Ask for update" flags the order on the kitchen board (once every 3 minutes).
 
 **For restaurant staff and owners**
-- JWT login, with owner and staff roles. Owners can add staff accounts.
+- JWT login, with owner and staff roles. Owners can add staff accounts through the API (no screen yet).
 - **Kitchen board:** new / preparing / ready columns that refresh automatically. Status changes are validated (an order can't skip steps), and orders can be cancelled before they're ready.
-- **Menu management:** add, edit, hide and delete items.
+- **Menu management:** add, edit, hide and delete items, using a fixed set of categories. A pure-veg option at registration keeps every item vegetarian.
 - **Tables and QR codes:** create tables, preview the QR code, download it as a PNG for printing.
-- **Sales reports:** revenue, order count, average order value, top-selling items and daily totals, with a date filter. Cancelled orders are excluded.
+- **Sales reports:** revenue, order count, average order value, top-selling items and daily totals, plus a list of the latest 100 orders (number, customer, table, items), with a date filter. Cancelled orders are excluded.
 
 **Platform**
 - Multi-tenant: every record belongs to a restaurant, and one restaurant can never read or change another's data.
@@ -106,6 +109,8 @@ server/                 Express API
     modules/            one folder per feature: routes + controller
       auth/ menu/ tables/ orders/ kitchen/ reports/
     seed.js             demo data
+    seedOrders.js       sample orders for the demo restaurant
+    takeScreenshots.js, runAndCapture.js   presentation screenshots
   test/api.test.js      end-to-end API tests
 client/                 React web app
   src/
@@ -127,6 +132,7 @@ cd server
 cp .env.example .env        # adjust MONGO_URI / JWT_SECRET if needed
 npm install
 npm run seed                # optional demo data (see below)
+node src/seedOrders.js      # optional sample orders (replaces that restaurant's orders)
 npm run dev                 # API on http://localhost:5000  (health: /api/health)
 
 # 2. Frontend (new terminal)
@@ -140,10 +146,10 @@ After `npm run seed`:
 
 | What | Where |
 |------|-------|
-| Guest ordering (table 1) | http://localhost:5173/r/demo-diner/t/1 |
+| Guest ordering (table 1) | http://localhost:5173/r/spice-garden/t/1 |
 | Admin login | http://localhost:5173/admin/login |
-| Owner account | `owner@demo.com` / `demo1234` |
-| Staff account | `staff@demo.com` / `demo1234` |
+| Owner account | `owner@spicegarden.com` / `demo1234` |
+| Staff account | `staff@spicegarden.com` / `demo1234` |
 
 Open the guest link in one window, place an order, then watch it appear on the kitchen board in the admin window. Demo credentials are for local development only; `npm run seed` wipes the database it points at.
 
@@ -165,7 +171,7 @@ Open the guest link in one window, place an order, then watch it appear on the k
 | Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/staff` |
 | Menu | `GET /menu/public/:slug`, `GET/POST /menu`, `PUT/DELETE /menu/:id` |
 | Tables | `GET /tables/public/:slug/:number`, `GET/POST /tables`, `PUT/DELETE /tables/:id`, `GET /tables/:id/qr` |
-| Orders (guest) | `POST /orders`, `GET /orders/:id` |
+| Orders (guest) | `POST /orders`, `GET /orders/:id`, `POST /orders/:id/ask` |
 | Kitchen | `GET /kitchen`, `PATCH /kitchen/:id/status` |
 | Reports | `GET /reports/summary?from=&to=` |
 
